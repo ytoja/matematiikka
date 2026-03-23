@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Matematiikkaa käytäntöön</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0f1923;
+  --card:    #1a2535;
+  --card2:   #202f42;
+  --border:  #2d3f55;
+  --accent:  #f5a623;
+  --acc2:    #e8564a;
+  --green:   #3ecf78;
+  --blue:    #4ea8de;
+  --purple:  #a78bfa;
+  --teal:    #2dd4bf;
+  --text:    #e8edf5;
+  --muted:   #7a8fa6;
+  --r:       14px;
+  --sh:      0 8px 32px rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 10%,rgba(78,168,222,.07) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 85%,rgba(245,166,35,.05) 0%,transparent 50%);
+}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#1a2535,#0f1923);
+  border-bottom:2px solid var(--border);
+  padding:.85rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.logo{font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--accent);letter-spacing:1px}
+.logo span{color:var(--blue)}
+.hud{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.hud-item{
+  display:flex;align-items:center;gap:.35rem;
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:50px;padding:.3rem .85rem;
+  font-weight:700;font-size:.9rem;
+}
+#h-pts{color:var(--accent)}
+#h-taso{color:var(--purple)}
+#h-streak{color:#ff6b6b}
+
+/* ── XP BAR ── */
+.xp-wrap{
+  background:var(--card2);border-bottom:1px solid var(--border);
+  padding:.45rem 1.5rem;display:flex;align-items:center;gap:.9rem;
+  font-size:.8rem;color:var(--muted);font-weight:600;
+}
+.xp-track{flex:1;height:7px;background:var(--border);border-radius:99px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:99px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+main{max-width:840px;margin:0 auto;padding:1.8rem 1.2rem 5rem}
+
+/* ── INTRO ── */
+.intro-hero{text-align:center;padding:2.5rem 1rem 1.5rem}
+.hero-badge{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--accent),#e8903a);
+  color:#fff;font-family:'Fredoka One',cursive;font-size:.8rem;
+  letter-spacing:2px;padding:.3rem 1rem;border-radius:99px;
+  text-transform:uppercase;margin-bottom:1rem;
+}
+.intro-hero h1{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin-bottom:.7rem;
+  background:linear-gradient(135deg,#e8edf5,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.intro-hero p{font-size:1rem;color:var(--muted);max-width:480px;margin:0 auto 1.8rem;line-height:1.6}
+
+.tasot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.5rem 0}
+.taso-card{background:var(--card);border:2px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center}
+.taso-card .tc-emoji{font-size:1.8rem;margin-bottom:.3rem}
+.taso-card .tc-nimi{font-family:'Fredoka One',cursive;font-size:.95rem;color:var(--accent)}
+.taso-card .tc-pis{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+
+.btn-start{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:linear-gradient(135deg,var(--accent),#e8903a);
+  color:#fff;font-family:'Fredoka One',cursive;font-size:1.15rem;
+  padding:.85rem 2.2rem;border-radius:50px;border:none;cursor:pointer;
+  box-shadow:0 4px 20px rgba(245,166,35,.35);
+  transition:transform .15s,box-shadow .15s;letter-spacing:.5px;
+}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(245,166,35,.45)}
+
+/* ── OSA SELECTOR ── */
+.osa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.2rem}
+.osa-btn{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:var(--r);padding:1.4rem .9rem;
+  text-align:center;cursor:pointer;
+  transition:all .2s;color:var(--text);
+}
+.osa-btn:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 24px rgba(245,166,35,.18)}
+.osa-icon{font-size:2.2rem;margin-bottom:.5rem}
+.osa-nimi{font-family:'Fredoka One',cursive;font-size:.95rem;color:var(--accent)}
+.osa-kuvaus{font-size:.76rem;color:var(--muted);margin-top:.25rem;line-height:1.4}
+.osa-pisteet{font-size:.75rem;color:var(--green);font-weight:700;margin-top:.5rem}
+.osa-btn.suoritettu{border-color:var(--green)}
+.osa-btn.suoritettu .osa-nimi{color:var(--green)}
+
+.section-title{font-family:'Fredoka One',cursive;font-size:1.5rem;margin-bottom:.3rem}
+.section-sub{color:var(--muted);font-size:.88rem;margin-bottom:1.2rem}
+
+/* ── TEORIA MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.7);
+  z-index:500;display:none;
+  align-items:center;justify-content:center;
+  padding:1rem;
+}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card);
+  border:2px solid var(--border);
+  border-radius:18px;
+  padding:2rem;
+  max-width:640px;width:100%;
+  max-height:85vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  animation:scaleIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes scaleIn{from{transform:scale(.92)}to{transform:scale(1)}}
+.modal h2{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--blue);margin-bottom:1.2rem}
+.teoria-section{margin-bottom:1.4rem}
+.teoria-section h3{font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--accent);margin-bottom:.5rem}
+.teoria-section p,.teoria-section li{font-size:.9rem;color:var(--text);line-height:1.7}
+.teoria-section ul{padding-left:1.2rem}
+.teoria-formula{
+  background:var(--card2);border-left:3px solid var(--blue);
+  border-radius:0 8px 8px 0;padding:.7rem 1rem;
+  font-size:.92rem;font-weight:700;color:var(--blue);
+  margin:.5rem 0;font-family:monospace;
+}
+.teoria-example{
+  background:rgba(62,207,120,.08);border:1px solid rgba(62,207,120,.2);
+  border-radius:8px;padding:.7rem 1rem;
+  font-size:.88rem;color:var(--green);margin:.4rem 0;
+}
+.modal-close{
+  display:block;width:100%;
+  background:linear-gradient(135deg,var(--blue),#357abd);
+  color:#fff;border:none;border-radius:8px;
+  padding:.8rem;font-family:'Fredoka One',cursive;
+  font-size:1rem;cursor:pointer;margin-top:1rem;
+  transition:opacity .15s;
+}
+.modal-close:hover{opacity:.85}
+
+/* ── TEHTÄVÄKORTTI ── */
+.task-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.2rem;flex-wrap:wrap;gap:.5rem;
+}
+.task-nav-left{display:flex;align-items:center;gap:.8rem}
+.tehtava-numero{font-family:'Fredoka One',cursive;font-size:.82rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.pisteet-badge{background:linear-gradient(135deg,var(--accent),#e8903a);color:#fff;font-weight:800;font-size:.8rem;padding:.2rem .75rem;border-radius:99px}
+
+.btn-teoria{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(78,168,222,.12);border:1.5px solid rgba(78,168,222,.3);
+  color:var(--blue);
+  border-radius:50px;padding:.35rem .9rem;
+  font-size:.8rem;font-weight:700;cursor:pointer;
+  transition:all .15s;
+}
+.btn-teoria:hover{background:rgba(78,168,222,.22);border-color:var(--blue)}
+
+.progress-dots{display:flex;gap:.45rem;justify-content:center;margin-bottom:1.2rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:all .3s}
+.dot.aktiivinen{background:var(--accent);transform:scale(1.35)}
+.dot.valmis-ok{background:var(--green)}
+.dot.valmis-fail{background:var(--acc2)}
+
+.tehtava-card{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:var(--r);padding:1.8rem;
+  margin-bottom:1rem;box-shadow:var(--sh);
+}
+.tehtava-card h2{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--accent);margin-bottom:.7rem}
+.tehtava-teksti{font-size:1rem;line-height:1.75;color:var(--text);margin-bottom:1rem;white-space:pre-wrap}
+
+.vinkki-box{
+  background:rgba(78,168,222,.09);border-left:3px solid var(--blue);
+  border-radius:0 8px 8px 0;padding:.65rem .95rem;
+  font-size:.85rem;color:var(--blue);margin-bottom:1rem;font-weight:600;
+}
+
+/* ── KUVIO (SVG näyttö) ── */
+.kuvio-wrap{margin-bottom:1rem;text-align:center}
+.kuvio-wrap svg{max-width:100%}
+
+/* ── INPUTS ── */
+.vastaus-group{margin-bottom:.9rem}
+.vastaus-label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin-bottom:.35rem;letter-spacing:.5px}
+.vastaus-input{
+  width:100%;background:var(--card2);border:2px solid var(--border);
+  border-radius:10px;padding:.7rem .95rem;
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:.98rem;font-weight:600;
+  outline:none;transition:all .2s;
+}
+.vastaus-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(78,168,222,.15)}
+.vastaus-input.oikein{border-color:var(--green);background:rgba(62,207,120,.07)}
+.vastaus-input.vaarin{border-color:var(--acc2);background:rgba(232,86,74,.07);animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ── MONIVALINTA ── */
+.mc-opts{display:grid;gap:.6rem;margin-bottom:.5rem}
+.mc-opt{
+  background:var(--card2);border:2px solid var(--border);
+  border-radius:10px;padding:.75rem 1rem;
+  cursor:pointer;font-size:.93rem;font-weight:600;
+  transition:all .15s;display:flex;align-items:center;gap:.6rem;
+}
+.mc-opt:hover:not(.disabled){border-color:var(--blue);background:rgba(78,168,222,.08)}
+.mc-opt.oikein{border-color:var(--green);background:rgba(62,207,120,.1);color:var(--green)}
+.mc-opt.vaarin{border-color:var(--acc2);background:rgba(232,86,74,.07);color:var(--acc2)}
+.mc-opt.disabled{cursor:default;opacity:.65}
+.mc-opt .mc-letter{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.8rem;flex-shrink:0;
+}
+
+.palaute{
+  display:none;padding:.5rem .9rem;border-radius:8px;
+  font-size:.88rem;font-weight:700;margin-top:.4rem;
+}
+.palaute.oikein{background:rgba(62,207,120,.13);color:var(--green);display:block}
+.palaute.vaarin{background:rgba(232,86,74,.13);color:var(--acc2);display:block}
+
+/* ── SELITYSLAATIKKO (oikean vastauksen jälkeen) ── */
+.selitys-box{
+  display:none;
+  background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);
+  border-radius:10px;padding:.9rem 1rem;margin-top:.8rem;
+  font-size:.88rem;color:var(--text);line-height:1.6;
+}
+.selitys-box.show{display:block}
+.selitys-box strong{color:var(--purple)}
+
+/* ── BTNS ── */
+.btn-row{display:flex;gap:.7rem;justify-content:space-between;align-items:center;margin-top:1.4rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;
+  padding:.7rem 1.6rem;border-radius:50px;border:none;
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;
+  cursor:pointer;transition:all .15s;
+}
+.btn-primary{background:linear-gradient(135deg,var(--blue),#357abd);color:#fff;box-shadow:0 4px 16px rgba(78,168,222,.28)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(78,168,222,.38)}
+.btn-success{background:linear-gradient(135deg,var(--green),#2da85e);color:#fff;box-shadow:0 4px 14px rgba(62,207,120,.28)}
+.btn-success:hover{transform:translateY(-2px)}
+.btn-ghost{background:var(--card2);border:2px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+
+/* ── POPUP ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:none}
+.overlay.open{display:block}
+.palkkio-popup{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:var(--card);border:3px solid var(--accent);
+  border-radius:22px;padding:2.2rem 2.8rem;
+  text-align:center;z-index:401;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.palkkio-popup.open{transform:translate(-50%,-50%) scale(1)}
+.pp-emoji{font-size:3.5rem;margin-bottom:.4rem}
+.pp-title{font-family:'Fredoka One',cursive;font-size:1.7rem;color:var(--accent);margin-bottom:.2rem}
+.pp-pts{font-family:'Fredoka One',cursive;font-size:2.3rem;color:var(--green);margin:.4rem 0}
+.pp-msg{color:var(--muted);font-size:.95rem}
+
+/* ── TULOKSET ── */
+.tulos-card{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:var(--r);padding:2rem;text-align:center;margin-bottom:1rem;
+}
+.tulos-emoji{font-size:3.5rem;margin-bottom:.4rem}
+.tulos-pts{
+  font-family:'Fredoka One',cursive;font-size:3.2rem;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.tulos-taso{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--purple);margin:.4rem 0 .8rem}
+.tulos-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-top:1.3rem}
+.stat-item{background:var(--card2);border-radius:12px;padding:.9rem;text-align:center}
+.stat-val{font-family:'Fredoka One',cursive;font-size:1.7rem;color:var(--accent)}
+.stat-lab{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+
+/* Osa-tulokset */
+.osa-tulokset{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}
+.osa-tulos-item{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:.9rem;text-align:center;
+}
+.ot-icon{font-size:1.5rem;margin-bottom:.3rem}
+.ot-nimi{font-size:.75rem;color:var(--muted);margin-bottom:.25rem}
+.ot-pts{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--accent)}
+.ot-max{font-size:.7rem;color:var(--muted)}
+
+/* ── COPY SUCCESS ── */
+.copy-success{
+  display:none;background:rgba(62,207,120,.12);
+  border:1px solid var(--green);border-radius:10px;
+  padding:.65rem 1rem;text-align:center;
+  color:var(--green);font-weight:700;margin-bottom:.9rem;font-size:.9rem;
+}
+
+/* ── SAVE STATUS ── */
+.save-status{
+  text-align:center;font-size:.82rem;color:var(--muted);
+  margin-top:.6rem;min-height:18px;
+}
+
+/* ── CONFETTI ── */
+.confetti-piece{
+  position:fixed;width:9px;height:9px;border-radius:2px;
+  animation:cfFall linear forwards;z-index:1000;pointer-events:none;
+}
+@keyframes cfFall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+@media(max-width:600px){
+  .tasot-grid,.osa-grid,.tulos-stats,.osa-tulokset{grid-template-columns:1fr}
+  .hud{gap:.5rem}
+  .hud-item{padding:.25rem .55rem;font-size:.8rem}
+  header{padding:.7rem .9rem}
+  .tehtava-card{padding:1.3rem}
+  .modal{padding:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<header>
+  <div class="logo">Matikka<span>Peli</span> 🎮</div>
+  <div class="hud">
+    <div class="hud-item">⭐ <span id="h-pts">0</span> p</div>
+    <div class="hud-item">🏆 <span id="h-taso">Aloittelija</span></div>
+    <div class="hud-item">🔥 <span id="h-streak">0</span></div>
+  </div>
+</header>
+<div class="xp-wrap">
+  <span>Taso: <strong id="xp-nimi">Aloittelija</strong></span>
+  <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+  <span id="xp-right">0 / 50 p</span>
+</div>
+
+<!-- TEORIA MODAL -->
+<div class="modal-overlay" id="teoria-modal" onclick="suljeTeoria(event)">
+  <div class="modal" id="teoria-content">
+    <button class="modal-close" onclick="suljeTeoriaBtn()">✕ Sulje teoria</button>
+  </div>
+</div>
+
+<!-- POPUP OVERLAY -->
+<div class="overlay" id="overlay" onclick="suljePopup()"></div>
+<div class="palkkio-popup" id="popup">
+  <div class="pp-emoji" id="pp-emoji">🎉</div>
+  <div class="pp-title" id="pp-title">Oikein!</div>
+  <div class="pp-pts" id="pp-pts">+10 p</div>
+  <div class="pp-msg" id="pp-msg">Hienoa!</div>
+  <br>
+  <button class="btn btn-success" onclick="suljePopup()" style="margin-top:.5rem">Jatka ▶</button>
+</div>
+
+<main>
+
+<!-- ══ INTRO ══════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-hero">
+    <div class="hero-badge">2 OSP · YTO-OPINNOT</div>
+    <h1>Matematiikkaa käytäntöön</h1>
+    <p>Arjen laskutaitoja pelaten. Kerää pisteitä, nouse tasoilla — ja lue teoriaa ennen tehtäviä!</p>
+    <button class="btn-start" onclick="naytaOsat()">🚀 Aloita peli</button>
+  </div>
+  <div class="tasot-grid">
+    <div class="taso-card"><div class="tc-emoji">🌱</div><div class="tc-nimi">Aloittelija</div><div class="tc-pis">0–49 p</div></div>
+    <div class="taso-card"><div class="tc-emoji">⚡</div><div class="tc-nimi">Harjoittelija</div><div class="tc-pis">50–99 p</div></div>
+    <div class="taso-card"><div class="tc-emoji">🔥</div><div class="tc-nimi">Mestari</div><div class="tc-pis">100–149 p</div></div>
+    <div class="taso-card"><div class="tc-emoji">💎</div><div class="tc-nimi">Ekspertti</div><div class="tc-pis">150–199 p</div></div>
+    <div class="taso-card"><div class="tc-emoji">👑</div><div class="tc-nimi">Legenda</div><div class="tc-pis">200+ p</div></div>
+    <div class="taso-card"><div class="tc-emoji">🎯</div><div class="tc-nimi">Täydet pisteet</div><div class="tc-pis">Kaikki oikein!</div></div>
+  </div>
+</div>
+
+<!-- ══ OSA-VALINTA ═════════════════════════════════════════════ -->
+<div class="screen" id="screen-osat">
+  <div class="section-title">Valitse haaste 🗺️</div>
+  <div class="section-sub">Kolme haastetta — jokainen sisältää teoriakortit ja käytännön tehtäviä.</div>
+  <div class="osa-grid" id="osa-grid">
+    <button class="osa-btn" onclick="aloitaOsa(0)">
+      <div class="osa-icon">🔢</div>
+      <div class="osa-nimi">Peruslaskut</div>
+      <div class="osa-kuvaus">Prosenttilaskut, murtoluvut, mittayksiköt</div>
+      <div class="osa-pisteet">Max 90 pistettä</div>
+    </button>
+    <button class="osa-btn" onclick="aloitaOsa(1)">
+      <div class="osa-icon">🕐</div>
+      <div class="osa-nimi">Aika &amp; Matkat</div>
+      <div class="osa-kuvaus">Kellonajat, aikataulut, nopeus ja matka</div>
+      <div class="osa-pisteet">Max 90 pistettä</div>
+    </button>
+    <button class="osa-btn" onclick="aloitaOsa(2)">
+      <div class="osa-icon">💶</div>
+      <div class="osa-nimi">Rahankäyttö</div>
+      <div class="osa-kuvaus">Alennukset, budjetti, vertailulaskut</div>
+      <div class="osa-pisteet">Max 90 pistettä</div>
+    </button>
+  </div>
+</div>
+
+<!-- ══ TEHTÄVÄ ════════════════════════════════════════════════ -->
+<div class="screen" id="screen-tehtava">
+  <div class="task-nav">
+    <div class="task-nav-left">
+      <span class="tehtava-numero" id="tehtava-nro">OSA 1 · 1/7</span>
+      <span class="pisteet-badge" id="t-pts">+10 p</span>
+    </div>
+    <button class="btn-teoria" id="btn-teoria-top" onclick="avaaTeoria()">📖 Teoria</button>
+  </div>
+  <div class="progress-dots" id="progress-dots"></div>
+  <div id="tehtava-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="takaisinOsiin()">← Osat</button>
+    <div style="display:flex;gap:.7rem">
+      <button class="btn btn-primary" id="btn-tarkista" onclick="tarkista()">✓ Tarkista</button>
+      <button class="btn btn-success" id="btn-seuraava" onclick="seuraava()" style="display:none">Seuraava →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TULOKSET ════════════════════════════════════════════════ -->
+<div class="screen" id="screen-tulokset">
+  <div class="tulos-card">
+    <div class="tulos-emoji" id="t-emoji">🎉</div>
+    <div class="tulos-pts" id="t-pts-big">0</div>
+    <div style="color:var(--muted);font-size:.88rem">pistettä</div>
+    <div class="tulos-taso" id="t-taso">🌱 Aloittelija</div>
+    <p style="color:var(--muted);font-size:.92rem" id="t-viesti">Hyvä työ!</p>
+    <div class="tulos-stats">
+      <div class="stat-item"><div class="stat-val" id="s-ok">0</div><div class="stat-lab">Oikein ✅</div></div>
+      <div class="stat-item"><div class="stat-val" id="s-fail">0</div><div class="stat-lab">Väärin ❌</div></div>
+      <div class="stat-item"><div class="stat-val" id="s-streak">0</div><div class="stat-lab">Paras putki 🔥</div></div>
+    </div>
+  </div>
+  <div class="osa-tulokset" id="osa-tulokset"></div>
+  <div class="copy-success" id="copy-ok">✅ Tulokset kopioitu! Liitä viesti opettajalle Teamsissa.</div>
+  <div class="btn-row" style="justify-content:center;gap:.8rem;flex-wrap:wrap">
+    <button class="btn btn-ghost" onclick="takaisinOsiin()">← Takaisin</button>
+    <button class="btn btn-primary" onclick="kopioiTulokset()">📋 Kopioi tulokset</button>
+    <button class="btn btn-primary" onclick="tallennaPASilent()" style="background:linear-gradient(135deg,var(--teal),#1a9a8a)">💾 Tallenna opettajalle</button>
+    <button class="btn-start" style="font-size:.95rem;padding:.75rem 1.8rem" onclick="pelaaUudestaan()">🔄 Uusi peli</button>
+  </div>
+  <div class="save-status" id="save-status"></div>
+</div>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// TEORIASISÄLTÖ
+// ═══════════════════════════════════════════════════════════════
+const TEORIAT = [
+  // OSA 0 — PERUSLASKUT
+  {
+    otsikko: '📖 Peruslaskut — teoria',
+    html: `
+      <div class="teoria-section">
+        <h3>Prosentit käytännössä</h3>
+        <p>Prosentti tarkoittaa sadasosaa. <b>100 % = koko asia</b>, <b>50 % = puolet</b>, <b>25 % = neljäsosa</b>.</p>
+        <div class="teoria-formula">Prosentti euroina = Hinta × Prosentti ÷ 100</div>
+        <div class="teoria-example">✅ Esimerkki: 120 € takki, alennus 25 %<br>→ 120 × 25 ÷ 100 = 30 € alennus<br>→ Uusi hinta: 120 − 30 = 90 €</div>
+        <p style="margin-top:.5rem">Muistisääntö: <b>10 % = jaa kymmenellä</b>, <b>25 % = jaa neljällä</b>, <b>50 % = jaa kahdella</b></p>
+      </div>
+      <div class="teoria-section">
+        <h3>Murtoluvut arjessa</h3>
+        <p>Murtoluku kertoo osan kokonaisuudesta.</p>
+        <div class="teoria-formula">½ = puolet &nbsp;|&nbsp; ⅓ = kolmasosa &nbsp;|&nbsp; ¼ = neljäsosa</div>
+        <div class="teoria-example">✅ Pizza 8 palaa: ¼ = 8 ÷ 4 = 2 palaa</div>
+      </div>
+      <div class="teoria-section">
+        <h3>Mittayksiköt</h3>
+        <p>Tärkeimmät muunnokset:</p>
+        <div class="teoria-formula">1 km = 1 000 m &nbsp;|&nbsp; 1 m = 100 cm &nbsp;|&nbsp; 1 kg = 1 000 g</div>
+        <div class="teoria-formula">1 l = 10 dl = 100 cl = 1 000 ml</div>
+        <div class="teoria-example">✅ 2,5 kg = 2 500 g &nbsp;|&nbsp; 3,2 km = 3 200 m</div>
+      </div>
+      <div class="teoria-section">
+        <h3>Pyöristäminen</h3>
+        <p>Pyöristetään lähimpään kokonaislukuun tai kahteen desimaaliin:</p>
+        <div class="teoria-formula">Jos viimeinen numero on 0–4 → pyöristetään alas<br>Jos se on 5–9 → pyöristetään ylös</div>
+        <div class="teoria-example">✅ 4,73 € → 4,70 € (alas) &nbsp;|&nbsp; 4,76 € → 4,80 € (ylös)</div>
+      </div>
+    `
+  },
+  // OSA 1 — AIKA & MATKAT
+  {
+    otsikko: '📖 Aika & Matkat — teoria',
+    html: `
+      <div class="teoria-section">
+        <h3>Aikojen laskeminen</h3>
+        <p>Kellonaikojen väli lasketaan minuuteissa:</p>
+        <div class="teoria-formula">Aika = Lopetusaika − Aloitusaika</div>
+        <div class="teoria-example">✅ 15:15 − 07:45 = ?<br>07:45 → 08:00 = 15 min<br>08:00 → 15:00 = 7 h<br>15:00 → 15:15 = 15 min<br>Yhteensä: 7 h 30 min = 7,5 h</div>
+      </div>
+      <div class="teoria-section">
+        <h3>Nopeus, matka ja aika</h3>
+        <p>Kolme muotoa — valitse tunnetut ja ratkaise:</p>
+        <div class="teoria-formula">Matka (km) = Nopeus (km/h) × Aika (h)</div>
+        <div class="teoria-formula">Aika (h) = Matka ÷ Nopeus</div>
+        <div class="teoria-formula">Nopeus (km/h) = Matka ÷ Aika</div>
+        <div class="teoria-example">✅ Matka 6 km, nopeus 15 km/h<br>Aika = 6 ÷ 15 = 0,4 h = 0,4 × 60 = 24 min</div>
+        <p style="margin-top:.5rem">Muunnos: <b>1 tunti = 60 minuuttia</b></p>
+      </div>
+      <div class="teoria-section">
+        <h3>Aikataulut</h3>
+        <p>Selvitä bussiaikatauluista:</p>
+        <ul>
+          <li>Kuinka kauan matka kestää (laske pysäkkiajat yhteen)</li>
+          <li>Milloin pitää lähteä (vähennä matka-aika saapumisajasta)</li>
+          <li>Odotusaika = seuraava lähtö − saapuminen pysäkille</li>
+        </ul>
+        <div class="teoria-example">✅ Pitää olla perillä 09:00, matka kestää 55 min<br>→ Lähtö viimeistään: 09:00 − 55 min = 08:05</div>
+      </div>
+    `
+  },
+  // OSA 2 — RAHANKÄYTTÖ
+  {
+    otsikko: '📖 Rahankäyttö — teoria',
+    html: `
+      <div class="teoria-section">
+        <h3>Alennuslaskut</h3>
+        <div class="teoria-formula">Alennus € = Alkuperäinen hinta × Alennusprosentti ÷ 100</div>
+        <div class="teoria-formula">Alennushinta = Alkuperäinen − Alennus €</div>
+        <div class="teoria-example">✅ Takki 80 €, alennus 30 %<br>Alennus = 80 × 30 ÷ 100 = 24 €<br>Alennushinta = 80 − 24 = 56 €</div>
+        <p style="margin-top:.5rem">Pikalasku: <b>20 % alennus</b> → kerro 0,8 &nbsp;|&nbsp; <b>10 % alennus</b> → kerro 0,9</p>
+      </div>
+      <div class="teoria-section">
+        <h3>Arvonlisävero (ALV)</h3>
+        <p>ALV lisätään perushintaan. Suomessa yleinen ALV on <b>25,5 %</b> (2024).</p>
+        <div class="teoria-formula">Verollinen hinta = Veroton hinta × 1,255</div>
+        <div class="teoria-example">✅ Tuote 40 € (veroton) → 40 × 1,255 = 50,20 € (verollinen)</div>
+      </div>
+      <div class="teoria-section">
+        <h3>Budjetointi</h3>
+        <p>Hyvä budjetti seuraa <b>50/30/20-sääntöä</b>:</p>
+        <ul>
+          <li><b>50 %</b> välttämättömiin (asuminen, ruoka)</li>
+          <li><b>30 %</b> vapaa-aikaan ja haluihin</li>
+          <li><b>20 %</b> säästöihin ja puskuriin</li>
+        </ul>
+        <div class="teoria-example">✅ Kuukausitulot 1 500 €<br>Välttämättömät: 750 € | Vapaa-aika: 450 € | Säästöt: 300 €</div>
+      </div>
+      <div class="teoria-section">
+        <h3>Yksikköhintalaskut</h3>
+        <p>Vertaa tuotteita laskemalla hinta per yksikkö:</p>
+        <div class="teoria-formula">Yksikköhinta = Kokonaishinta ÷ Määrä</div>
+        <div class="teoria-example">✅ 3 l mehu 3,60 € → 3,60 ÷ 3 = 1,20 €/l<br>2 l mehu 2,58 € → 2,58 ÷ 2 = 1,29 €/l<br>→ 3 litran pullo on halvempi!</div>
+      </div>
+    `
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+// TEHTÄVÄDATA — parannettu versio
+// ═══════════════════════════════════════════════════════════════
+const OSAT = [
+// ── OSA 0: PERUSLASKUT ──────────────────────────────────────────
+{
+  nimi:'Peruslaskut',
+  tehtavat:[
+    {
+      otsikko:'Yhteenlasku — palkkalaskelma',
+      teksti:'Kuukausipalkkasi koostuu osista:\n• Peruspalkka: 1 850 €\n• Iltatyölisä: 120 €\n• Viikonloppulisä: 95 €\n\nKuinka paljon saat bruttona yhteensä?',
+      vinkki:'Laske kaikki kolme lukua yhteen.',
+      selitys:'Summa: 1 850 + 120 + 95 = 2 065 €. Muista: bruttopalkka on palkka ennen veroja.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Bruttopalkka (€):',oikein:'2065',tarkista:v=>v.trim()==='2065'}],
+    },
+    {
+      otsikko:'10 % lasku pään sisällä',
+      teksti:'Matkapuhelimesi hinta on 480 €. Kauppa antaa 10 % alennuksen.\n\nKuinka paljon alennus on euroina?',
+      vinkki:'10 % = jaa kymmenellä. Eli 480 ÷ 10 = ?',
+      selitys:'480 ÷ 10 = 48 €. Kymmenen prosentin saat aina jakamalla kymmenellä — helppo pikalaskutemppu!',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Alennus (€):',oikein:'48',tarkista:v=>v.trim()==='48'}],
+    },
+    {
+      otsikko:'25 % alennus',
+      teksti:'Takkia myydään normaalihinnalla 160 €. Talvialennuksessa on 25 % alennus.\n\nPaljonko takki maksaa alennuksen jälkeen?',
+      vinkki:'25 % = ¼. Jaa ensin neljällä saadaksesi alennuksen, sitten vähennä.',
+      selitys:'160 ÷ 4 = 40 € alennus. Alennushinta = 160 − 40 = 120 €.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Alennushinta (€):',oikein:'120',tarkista:v=>v.trim()==='120'}],
+    },
+    {
+      otsikko:'Murtoluvut: pizza tiimille',
+      teksti:'Pizzassa on 16 palaa. Tiimistänne syö ¾ pizzasta.\n\nKuinka monta palaa syötiin?',
+      vinkki:'¾ = kolme neljäsosaa. Ensin laske ¼ (jaa neljällä), sitten kerro kolmella.',
+      selitys:'¼ pizzasta = 16 ÷ 4 = 4 palaa. ¾ = 3 × 4 = 12 palaa.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Palaa:',oikein:'12',tarkista:v=>v.trim()==='12'}],
+    },
+    {
+      otsikko:'Mittayksiköiden muunnos',
+      teksti:'Varastolaatikko painaa 2,4 kg. Sinulla on 6 samanlaista laatikkoa.\n\nKuinka monta grammaa kaikki laatikot painavat yhteensä?',
+      vinkki:'Ensin laske kilogrammat yhteen, sitten muunna grammoiksi (1 kg = 1 000 g).',
+      selitys:'6 × 2,4 kg = 14,4 kg. Grammoiksi: 14,4 × 1 000 = 14 400 g.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Grammoina:',oikein:'14400',tarkista:v=>v.trim()==='14400'}],
+    },
+    {
+      otsikko:'Pyöristäminen — kassalla',
+      teksti:'Kaupassa pyöristetään pienin rahamäärä 5 senttiin.\n\nMikä on oikea pyöristetty summa?\n• Summa: 8,73 €',
+      vinkki:'Pyöristetään lähimpään 5 senttiin: ...0, ...5, ...10. Mihin 73 senttiä pyöristyy?',
+      selitys:'73 senttiä on lähempänä 75 kuin 70 senttiä. Pyöristyy ylös: 8,75 €.',
+      pisteet:10,
+      tyyppi:'mc',
+      vaihtoehdot:['A) 8,70 €','B) 8,75 €','C) 8,80 €','D) 9,00 €'],
+      oikeinIdx:1,
+    },
+    {
+      otsikko:'Prosentti: palkankorotus',
+      teksti:'Saat 3 % palkankorotuksen. Nykyinen palkkasi on 1 900 €/kk.\n\nMikä on uusi kuukausipalkkasi?',
+      vinkki:'1 % = 1 900 ÷ 100 = 19 €. Sitten 3 % = 3 × 19 € = 57 €. Lisää alkuperäiseen.',
+      selitys:'Korotus: 1 900 × 3 ÷ 100 = 57 €. Uusi palkka: 1 900 + 57 = 1 957 €.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Uusi palkka (€):',oikein:'1957',tarkista:v=>v.trim()==='1957'}],
+    },
+    {
+      otsikko:'Kaupassa — tarkat summat',
+      teksti:'Ostat:\n• Maito 1,79 €\n• Leipä 2,85 €\n• Juusto 4,35 €\n• Omenat 1,20 €\n\nAnnat 15 €. Kuinka paljon saat takaisin?',
+      vinkki:'Laske ensin yhteissumma, sitten 15 – yhteissumma.',
+      selitys:'Summa: 1,79 + 2,85 + 4,35 + 1,20 = 10,19 €. Takaisin: 15 − 10,19 = 4,81 €.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Takaisin (€):',oikein:'4.81',tarkista:v=>['4.81','4,81'].includes(v.trim())}],
+    },
+    {
+      otsikko:'Prosenttilasku: varastoarvo',
+      teksti:'Varastoosi saapuu uusi toimitus. Ennen toimitusta varastossa oli 240 tuotetta. Toimitus kasvattaa varastoa 35 %:lla.\n\nKuinka monta tuotetta varastossa on nyt?',
+      vinkki:'35 % = 240 × 35 ÷ 100. Lisää tulos alkuperäiseen.',
+      selitys:'35 % kasvusta: 240 × 0,35 = 84 tuotetta. Uusi määrä: 240 + 84 = 324.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Tuotteita nyt:',oikein:'324',tarkista:v=>v.trim()==='324'}],
+    },
+  ]
+},
+// ── OSA 1: AIKA & MATKAT ──────────────────────────────────────────
+{
+  nimi:'Aika & Matkat',
+  tehtavat:[
+    {
+      otsikko:'Työpäivän pituus',
+      teksti:'Työvuorosi:\n• Alkaa: 07:45\n• Loppuu: 15:15\n• Ruokatauko: 30 minuuttia (ei laskettu työaikaan)\n\nKuinka monta tuntia teet töitä (tauon jälkeen)?',
+      vinkki:'Laske ensin brutto-aika: 15:15 − 07:45. Sitten vähennä tauko.',
+      selitys:'15:15 − 07:45 = 7 h 30 min = 7,5 h. Tauon jälkeen: 7,5 − 0,5 = 7 h.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Työtunteja:',oikein:'7',tarkista:v=>['7','7.0','7,0'].includes(v.trim())}],
+    },
+    {
+      otsikko:'Bussiaikataulu',
+      teksti:'Bussit lähtevät Keskustasta: 07:10 — 08:10 — 09:10\n\nMatka-ajat:\nKeskusta → Kauppakeskus: 14 min\nKauppakeskus → Koulu: 15 min\nKoulu → Urheilukeskus: 12 min\nUrheilukeskus → Sairaala: 14 min\n\nSinun täytyy olla Sairaalassa klo 09:00. Millä lähdöllä lähdet? (1, 2 tai 3)',
+      vinkki:'Laske ensin koko matkan kesto. Sitten: saapumisaika − matka-aika = viimeinen mahdollinen lähtö.',
+      selitys:'Matka Sairaalaan: 14+15+12+14 = 55 min. Viimeinen lähtö: 09:00 − 55 min = 08:05. Lähtö 2 (08:10) on liian myöhään! Täytyy lähteä lähdöllä 1 (07:10), saapuu 08:05.',
+      pisteet:15,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Lähtö (1/2/3):',oikein:'1',tarkista:v=>v.trim()==='1'}],
+    },
+    {
+      otsikko:'Odotusaika pysäkillä',
+      teksti:'Tulet bussipysäkille klo 08:17.\nSeuraava bussi lähtee klo 09:10.\n\nKuinka monta minuuttia joudut odottamaan?',
+      vinkki:'09:10 − 08:17 = ? Laske ensin minuutit loppuun täyteen tuntiin, sitten tunnit.',
+      selitys:'08:17 → 09:00 = 43 min. 09:00 → 09:10 = 10 min. Yhteensä: 43 + 10 = 53 min.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Minuuttia:',oikein:'53',tarkista:v=>v.trim()==='53'}],
+    },
+    {
+      otsikko:'Matka pyörällä',
+      teksti:'Kotisi on 9 km päässä töistä.\nAjat pyörällä 18 km/h.\n\nKauanko matka kestää minuuteissa?',
+      vinkki:'Aika (h) = Matka ÷ Nopeus = 9 ÷ 18 = 0,5 h. Muunna minuuteiksi.',
+      selitys:'9 ÷ 18 = 0,5 h = 0,5 × 60 = 30 min.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Minuuttia:',oikein:'30',tarkista:v=>v.trim()==='30'}],
+    },
+    {
+      otsikko:'Pyörä vai bussi?',
+      teksti:'Sama 9 km matka:\n• Pyörällä 18 km/h: 30 min (edellinen tehtävä)\n• Bussilla: 22 min ajossa + 12 min odottelua\n\nKumpi on nopeampi kokonaisuudessaan?\nKuinka monta minuuttia nopeampi?',
+      vinkki:'Laske bussin kokonaisaika: ajaminen + odottelu.',
+      selitys:'Bussi yhteensä: 22 + 12 = 34 min. Pyörä: 30 min. Pyörä on nopeampi: 34 − 30 = 4 min.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[
+        {id:'t1',label:'Kumpi nopeampi (pyörä/bussi):',oikein:'pyörä',tarkista:v=>v.trim().toLowerCase()==='pyörä'},
+        {id:'t2',label:'Minuuttia nopeampi:',oikein:'4',tarkista:v=>v.trim()==='4'},
+      ],
+    },
+    {
+      otsikko:'Ylityöt: kuinka monta tuntia?',
+      teksti:'Normaali työvuorosi on 7,5 tuntia. Tällä viikolla teit töitä:\n• Ma: 7,5 h\n• Ti: 9 h\n• Ke: 8 h\n• To: 7,5 h\n• Pe: 8,5 h\n\nKuinka monta tuntia ylitöitä teit koko viikolla?',
+      vinkki:'Laske ensin yhteistunnit, sitten vähennä normaaliviikko (5 × 7,5 h).',
+      selitys:'Yhteensä: 7,5+9+8+7,5+8,5 = 40,5 h. Normaali viikko: 5 × 7,5 = 37,5 h. Ylityöt: 40,5 − 37,5 = 3 h.',
+      pisteet:15,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Ylityötunteja:',oikein:'3',tarkista:v=>['3','3.0','3,0'].includes(v.trim())}],
+    },
+    {
+      otsikko:'Matka — tuntematon nopeus',
+      teksti:'Kuljet 120 km matkan 1 tunti 30 minuuttia.\n\nMikä on keskinopeutesi (km/h)?',
+      vinkki:'Muunna aika tunneiksi: 1 h 30 min = 1,5 h. Sitten: nopeus = matka ÷ aika.',
+      selitys:'1 h 30 min = 1,5 h. Nopeus = 120 ÷ 1,5 = 80 km/h.',
+      pisteet:10,
+      tyyppi:'mc',
+      vaihtoehdot:['A) 60 km/h','B) 70 km/h','C) 80 km/h','D) 90 km/h'],
+      oikeinIdx:2,
+    },
+    {
+      otsikko:'Aikaero — työvuorot',
+      teksti:'Työkaverin vuoro alkaa Suomessa klo 08:00. Videoneuvottelu pidetään samaan hetkeen Thaimaassa, jossa on +5 h aikaero (Suomeen verrattuna).\n\nMihin kellonaikaan neuvottelu on Thaimaassa?',
+      vinkki:'Lisää aikaero: 08:00 + 5 tuntia = ?',
+      selitys:'08:00 + 5 h = 13:00. Kun Suomessa on klo 08:00, Thaimaassa on klo 13:00.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Kellonaika Thaimaassa:',oikein:'13:00',tarkista:v=>['13:00','13.00','13'].includes(v.trim())}],
+    },
+    {
+      otsikko:'Matkustussuunnitelma',
+      teksti:'Lennät Helsingistä Barcelonaan.\n• Lähtö Helsingistä: klo 10:30\n• Lentoaika: 3 h 45 min\n• Aikaero: Barcelona on 1 h jäljessä Suomea\n\nMihin paikalliseen aikaan saavut Barcelonaan?',
+      vinkki:'Laske ensin saapuminen Suomen ajassa, sitten vähennä aikaero.',
+      selitys:'10:30 + 3 h 45 min = 14:15 Suomen aikaa. Barcelona on 1 h jäljessä: 14:15 − 1:00 = 13:15.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Paikallinen aika Barcelonassa:',oikein:'13:15',tarkista:v=>['13:15','13.15'].includes(v.trim())}],
+    },
+  ]
+},
+// ── OSA 2: RAHANKÄYTTÖ ──────────────────────────────────────────
+{
+  nimi:'Rahankäyttö',
+  tehtavat:[
+    {
+      otsikko:'Yksikköhintavertailu',
+      teksti:'Kaupassa on kaksi mehutuotetta:\n• Mehu A: 1,5 l hintaan 2,25 €\n• Mehu B: 2 l hintaan 2,80 €\n\nKumpi on halvempi litraa kohden?',
+      vinkki:'Laske yksikköhinta: hinta ÷ litroja. Vertaa tuloksia.',
+      selitys:'A: 2,25 ÷ 1,5 = 1,50 €/l. B: 2,80 ÷ 2 = 1,40 €/l. Mehu B on halvempi!',
+      pisteet:10,
+      tyyppi:'mc',
+      vaihtoehdot:['A) Mehu A (1,5 l)','B) Mehu B (2 l)','C) Sama hinta','D) Ei voi laskea'],
+      oikeinIdx:1,
+    },
+    {
+      otsikko:'Alennus + ALV',
+      teksti:'Kannettava tietokone maksaa 800 € (veroton hinta).\nKaupassa on 15 % alennusmyynti.\nPäälle tulee 25,5 % ALV.\n\nPaljonko maksat lopulta?',
+      vinkki:'Vaihe 1: laske alennushinta (verottomasta). Vaihe 2: lisää ALV (kerro 1,255).',
+      selitys:'Alennus 15 %: 800 × 0,85 = 680 €. ALV: 680 × 1,255 = 853,40 €.',
+      pisteet:15,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Hinta (€):',oikein:'853.4',tarkista:v=>['853.4','853,4','853.40','853,40'].includes(v.trim())}],
+    },
+    {
+      otsikko:'Kuukausibudjetti',
+      teksti:'Nettotulosi on 1 800 €/kk. Käytät 50/30/20 -sääntöä:\n• 50 % välttämättömiin\n• 30 % vapaa-aikaan\n• 20 % säästöihin\n\nPaljonko laitat säästöön kuukaudessa (€)?',
+      vinkki:'20 % = 1 800 × 20 ÷ 100 = ?',
+      selitys:'Säästöön: 1 800 × 0,20 = 360 € / kk. Vuodessa se on 360 × 12 = 4 320 €!',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Säästöön (€/kk):',oikein:'360',tarkista:v=>v.trim()==='360'}],
+    },
+    {
+      otsikko:'Hintavertailu — säästö vuodessa',
+      teksti:'Ostat kahvia joka arkipäivä.\n• Kotona tehty: 0,20 € / kuppi\n• Kahvilassa: 3,80 € / kuppi\n\nTyöpäiviä vuodessa 230 kpl.\nPaljonko säästät vuodessa, jos teet kahvin kotona?',
+      vinkki:'Laske molempien vuosikustannus (hinta × 230), sitten erotus.',
+      selitys:'Kotona: 0,20 × 230 = 46 €/v. Kahvilassa: 3,80 × 230 = 874 €/v. Säästö: 874 − 46 = 828 €/v.',
+      pisteet:15,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Säästö vuodessa (€):',oikein:'828',tarkista:v=>v.trim()==='828'}],
+    },
+    {
+      otsikko:'Osamaksu vs. käteinen',
+      teksti:'Puhelin 650 €:\n• Käteinen: 650 €\n• Osamaksu: 24 × 32,50 € / kk (0 % korko)\n\nPaljonko osamaksun yhteissumma on?\nKumpi kannattaa valita?',
+      vinkki:'Laske osamaksujen summa: 24 × 32,50.',
+      selitys:'Osamaksu: 24 × 32,50 = 780 €. Käteinen: 650 €. Osamaksu maksaa 130 € enemmän! Käteinen kannattaa jos se on mahdollista.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[
+        {id:'t1',label:'Osamaksujen yhteissumma (€):',oikein:'780',tarkista:v=>v.trim()==='780'},
+        {id:'t2',label:'Kumpi halvempi (käteinen/osamaksu):',oikein:'käteinen',tarkista:v=>v.trim().toLowerCase()==='käteinen'},
+      ],
+    },
+    {
+      otsikko:'Lomafond — tavoitelaskelma',
+      teksti:'Haaveillesi lomamatkalle tarvitset 1 200 €.\nSäästät 80 € joka kuukausi.\n\nMonenko kuukauden päästä sinulla on riittävästi rahaa?',
+      vinkki:'Kuukausia = Tavoite ÷ Kuukausisäästö.',
+      selitys:'1 200 ÷ 80 = 15 kuukautta. Se on 1 vuosi 3 kuukautta.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[{id:'t1',label:'Kuukausia:',oikein:'15',tarkista:v=>v.trim()==='15'}],
+    },
+    {
+      otsikko:'Verottaja — tulovero',
+      teksti:'Kuukausipalkkasi on 2 400 € (brutto). Veroprosenttisi on 22 %.\n\nPaljonko maksat veroa kuukaudessa, ja paljonko on nettopalkka?',
+      vinkki:'Vero € = 2 400 × 22 ÷ 100. Netto = brutto − vero.',
+      selitys:'Vero: 2 400 × 0,22 = 528 €. Netto: 2 400 − 528 = 1 872 €.',
+      pisteet:15,
+      tyyppi:'input',
+      vastaukset:[
+        {id:'t1',label:'Vero (€/kk):',oikein:'528',tarkista:v=>v.trim()==='528'},
+        {id:'t2',label:'Nettopalkka (€/kk):',oikein:'1872',tarkista:v=>v.trim()==='1872'},
+      ],
+    },
+    {
+      otsikko:'Budjetin ylitys',
+      teksti:'Kuukausibudjettisi ruokaan on 300 €.\nTällä kuulla ostit yhteensä 347,60 €.\n\nKuinka paljon ylitit budjetin?\nMikä prosentti tämä on budjetista?',
+      vinkki:'Ylitys € = 347,60 − 300. Prosentti = ylitys ÷ budjetti × 100.',
+      selitys:'Ylitys: 47,60 €. Prosentti: 47,60 ÷ 300 × 100 ≈ 15,87 % ≈ 16 %.',
+      pisteet:10,
+      tyyppi:'input',
+      vastaukset:[
+        {id:'t1',label:'Ylitys (€):',oikein:'47.6',tarkista:v=>['47.6','47,6','47.60','47,60'].includes(v.trim())},
+        {id:'t2',label:'Prosenttia (pyöristettynä):',oikein:'16',tarkista:v=>['16','15.87','15,87','15.9','15,9'].includes(v.trim())},
+      ],
+    },
+    {
+      otsikko:'Parhaan tarjouksen löytäminen',
+      teksti:'Sama kannettava tietokone kolmessa kaupassa:\n• Kauppa A: 749 € (sisältää hiiren 25 € arvo)\n• Kauppa B: 729 € (ei lisätarvikkeita)\n• Kauppa C: 699 € + 59 € laukku (pakollinen lisä)\n\nMikä on todellisuudessa halvin vaihtoehto, jos tarvitset vain tietokoneen?',
+      vinkki:'Kaupassa A saat hiiren ilmaiseksi — sen arvo vähentää tietokoneen hintaa. Kaupassa C sinun on ostettava laukku.',
+      selitys:'A: 749 − 25 (hiiri mukana) = 724 € tietokoneelle. B: 729 €. C: 699 + 59 = 758 €. Halvin: Kauppa A (724 €)!',
+      pisteet:10,
+      tyyppi:'mc',
+      vaihtoehdot:['A) Kauppa A (749 €)','B) Kauppa B (729 €)','C) Kauppa C (699 €)','D) Kauppa A, kun lasketaan hiiren arvo'],
+      oikeinIdx:3,
+    },
+  ]
+}
+];
+
+// ═══════════════════════════════════════════════════════════════
+// PELITILA
+// ═══════════════════════════════════════════════════════════════
+const PA_URL = 'https://default8fce65e3c62d4510b526ea15adf6e1.84.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/c94eda05e7ef48459efa04deda8f48c3/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VmvVedwjy2f2p1bq0IyS2QIr2boktZTaVzKYqowoEJI';
+
+const TASOT = [
+  {nimi:'Aloittelija',emoji:'🌱',min:0},
+  {nimi:'Harjoittelija',emoji:'⚡',min:50},
+  {nimi:'Mestari',emoji:'🔥',min:100},
+  {nimi:'Ekspertti',emoji:'💎',min:150},
+  {nimi:'Legenda',emoji:'👑',min:200},
+];
+const TASO_MAX = 270;
+
+let G = {
+  pisteet:0,streak:0,bestStreak:0,oikein:0,vaarin:0,
+  osa:0,tehtava:0,vastattu:false,
+  osatSuoritettu:[false,false,false],
+  osaPisteet:[0,0,0],
+  dotStates:[[],[],[]],  // 'ok'|'fail'|'open' per tehtävä per osa
+};
+
+// ═══════════════════════════════════════════════════════════════
+// APUFUNKTIOT
+// ═══════════════════════════════════════════════════════════════
+function naytaScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function nykyTaso(){
+  let t=TASOT[0];
+  for(const x of TASOT) if(G.pisteet>=x.min) t=x;
+  return t;
+}
+function paivitaHUD(){
+  const t=nykyTaso();
+  document.getElementById('h-pts').textContent=G.pisteet;
+  document.getElementById('h-taso').textContent=t.nimi;
+  document.getElementById('h-streak').textContent=G.streak;
+  document.getElementById('xp-nimi').textContent=t.nimi;
+  const seur=TASOT.find(x=>x.min>G.pisteet);
+  const min=t.min, max=seur?seur.min:TASO_MAX;
+  const pct=Math.min(100,Math.round((G.pisteet-min)/(max-min)*100));
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-right').textContent=G.pisteet+' / '+max+' p';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEORIA
+// ═══════════════════════════════════════════════════════════════
+function avaaTeoria(){
+  const t=TEORIAT[G.osa];
+  const modal=document.getElementById('teoria-content');
+  modal.innerHTML=`<h2>${t.otsikko}</h2>${t.html}<button class="modal-close" onclick="suljeTeoriaBtn()">✕ Sulje teoria</button>`;
+  document.getElementById('teoria-modal').classList.add('open');
+}
+function suljeTeoria(e){
+  if(e.target===document.getElementById('teoria-modal')) suljeTeoriaBtn();
+}
+function suljeTeoriaBtn(){
+  document.getElementById('teoria-modal').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGOINTI
+// ═══════════════════════════════════════════════════════════════
+function naytaOsat(){naytaScreen('osat');paivitaOsaBtnt();}
+function takaisinOsiin(){naytaScreen('osat');paivitaOsaBtnt();}
+function paivitaOsaBtnt(){
+  const btns=document.querySelectorAll('.osa-btn');
+  G.osatSuoritettu.forEach((s,i)=>{
+    if(s) btns[i].classList.add('suoritettu');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEHTÄVÄT
+// ═══════════════════════════════════════════════════════════════
+function aloitaOsa(osaIdx){
+  G.osa=osaIdx;G.tehtava=0;
+  naytaScreen('tehtava');
+  renderTehtava();
+}
+
+function renderTehtava(){
+  G.vastattu=false;
+  const osa=OSAT[G.osa];
+  const t=osa.tehtavat[G.tehtava];
+  const total=osa.tehtavat.length;
+
+  document.getElementById('tehtava-nro').textContent=`${osa.nimi.toUpperCase()} · ${G.tehtava+1}/${total}`;
+  document.getElementById('t-pts').textContent=`+${t.pisteet} p`;
+  document.getElementById('btn-tarkista').style.display='inline-flex';
+  document.getElementById('btn-seuraava').style.display='none';
+
+  // Dots
+  const dots=document.getElementById('progress-dots');
+  const states=G.dotStates[G.osa];
+  dots.innerHTML='';
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div');
+    const st=states[i]||'open';
+    d.className='dot'+(i===G.tehtava?' aktiivinen':st==='ok'?' valmis-ok':st==='fail'?' valmis-fail':'');
+    dots.appendChild(d);
+  }
+
+  // Build task card
+  const teksti=t.teksti.replace(/\n/g,'<br>');
+  let body='';
+
+  if(t.tyyppi==='mc'){
+    body=t.vaihtoehdot.map((v,i)=>`
+      <div class="mc-opt" id="mc-${i}" onclick="valitseMC(${i})">
+        <div class="mc-letter">${String.fromCharCode(65+i)}</div>
+        <span>${v.replace(/^[A-D]\) /,'')}</span>
+      </div>`).join('');
+    body=`<div class="mc-opts">${body}</div>`;
+  } else {
+    body=t.vastaukset.map(v=>`
+      <div class="vastaus-group">
+        <label class="vastaus-label">${v.label}</label>
+        <input class="vastaus-input" id="inp-${v.id}" type="text" placeholder="Kirjoita vastauksesi..." autocomplete="off"
+               onkeydown="if(event.key==='Enter')tarkista()">
+        <div class="palaute" id="pal-${v.id}"></div>
+      </div>`).join('');
+  }
+
+  const vinkki=t.vinkki?`<div class="vinkki-box">💡 ${t.vinkki}</div>`:'';
+
+  document.getElementById('tehtava-container').innerHTML=`
+    <div class="tehtava-card">
+      <h2>${t.otsikko}</h2>
+      <div class="tehtava-teksti">${teksti}</div>
+      ${vinkki}
+      ${body}
+      <div class="selitys-box" id="selitys-box"></div>
+    </div>`;
+
+  // Fokus
+  setTimeout(()=>{
+    const f=document.querySelector('.vastaus-input');
+    if(f) f.focus();
+  },80);
+}
+
+let mcValinta=-1;
+function valitseMC(i){
+  if(G.vastattu) return;
+  mcValinta=i;
+  document.querySelectorAll('.mc-opt').forEach((el,j)=>{
+    el.classList.toggle('sel',j===i);
+  });
+  // auto-tarkista heti
+  tarkista();
+}
+
+function tarkista(){
+  if(G.vastattu) return;
+  const t=OSAT[G.osa].tehtavat[G.tehtava];
+  let oikein=false;
+
+  if(t.tyyppi==='mc'){
+    if(mcValinta<0) return;
+    oikein=mcValinta===t.oikeinIdx;
+    document.querySelectorAll('.mc-opt').forEach((el,i)=>{
+      el.classList.add('disabled');
+      if(i===t.oikeinIdx) el.classList.add('oikein');
+      else if(i===mcValinta&&!oikein) el.classList.add('vaarin');
+    });
+  } else {
+    const vastaukset={};
+    t.vastaukset.forEach(v=>{vastaukset[v.id]=(document.getElementById('inp-'+v.id)?.value||'').trim();});
+    oikein=t.vastaukset.every(v=>v.tarkista(vastaukset[v.id]));
+    t.vastaukset.forEach(v=>{
+      const inp=document.getElementById('inp-'+v.id);
+      const pal=document.getElementById('pal-'+v.id);
+      const ok=v.tarkista(vastaukset[v.id]);
+      if(inp){inp.classList.add(ok?'oikein':'vaarin');inp.readOnly=true;}
+      if(pal&&!ok){pal.className='palaute vaarin';pal.textContent='❌ Oikea vastaus: '+v.oikein;}
+    });
+  }
+
+  G.vastattu=true;
+  G.dotStates[G.osa][G.tehtava]=oikein?'ok':'fail';
+
+  if(oikein){
+    G.pisteet+=t.pisteet;G.oikein++;G.streak++;
+    if(G.streak>G.bestStreak) G.bestStreak=G.streak;
+    G.osaPisteet[G.osa]+=t.pisteet;
+  } else {
+    G.vaarin++;G.streak=0;
+  }
+
+  paivitaHUD();
+
+  // Näytä selitys
+  const sb=document.getElementById('selitys-box');
+  if(sb&&t.selitys){
+    sb.innerHTML=`<strong>${oikein?'✅ Oikein!':'❌ Ei ihan.'}</strong> ${t.selitys}`;
+    sb.classList.add('show');
+  }
+
+  naytaPopup(oikein,t.pisteet);
+  document.getElementById('btn-tarkista').style.display='none';
+  document.getElementById('btn-seuraava').style.display='inline-flex';
+}
+
+function seuraava(){
+  suljePopup();
+  const osa=OSAT[G.osa];
+  G.tehtava++;
+  mcValinta=-1;
+  if(G.tehtava>=osa.tehtavat.length){
+    G.osatSuoritettu[G.osa]=true;
+    naytaTulokset();
+  } else {
+    renderTehtava();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// POPUP
+// ═══════════════════════════════════════════════════════════════
+function naytaPopup(ok,pisteet){
+  const popup=document.getElementById('popup');
+  const overlay=document.getElementById('overlay');
+  const msgs=['Mahtavaa!','Hienoa!','Täydellinen!','Nappiin!','Loistavaa!'];
+  if(ok){
+    const streak=G.streak>1?` 🔥 ${G.streak} putki!`:'';
+    document.getElementById('pp-emoji').textContent=pisteet>=15?'🌟':'✅';
+    document.getElementById('pp-title').textContent=pisteet>=15?'Loistava!':'Oikein!';
+    document.getElementById('pp-pts').textContent=`+${pisteet} p`;
+    document.getElementById('pp-msg').textContent=msgs[Math.floor(Math.random()*msgs.length)]+streak;
+  } else {
+    document.getElementById('pp-emoji').textContent='💪';
+    document.getElementById('pp-title').textContent='Ei ihan oikein';
+    document.getElementById('pp-pts').textContent='+0 p';
+    document.getElementById('pp-msg').textContent='Selitys näkyy tehtäväkortissa. Jatka!';
+  }
+  overlay.classList.add('open');
+  popup.classList.add('open');
+  if(ok&&pisteet>=10) setTimeout(confetti,200);
+}
+function suljePopup(){
+  document.getElementById('popup').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TULOKSET
+// ═══════════════════════════════════════════════════════════════
+function naytaTulokset(){
+  const t=nykyTaso();
+  const total=G.oikein+G.vaarin;
+  const pct=total>0?Math.round(G.oikein/total*100):0;
+  let emoji='🌱',viesti='Hyvä alku! Kokeile teoria-painiketta ennen tehtäviä.';
+  if(pct>=90){emoji='🏆';viesti='Hämmästyttävää! Olet matematiikan mestari!';}
+  else if(pct>=75){emoji='⭐';viesti='Erittäin hyvä! Olet matkalla mestariksi.';}
+  else if(pct>=60){emoji='💪';viesti='Hyvä työ! Teorian kertaamisella pääset vielä parempaan.';}
+
+  document.getElementById('t-emoji').textContent=emoji;
+  document.getElementById('t-pts-big').textContent=G.pisteet;
+  document.getElementById('t-taso').textContent=`${t.emoji} ${t.nimi}`;
+  document.getElementById('t-viesti').textContent=viesti;
+  document.getElementById('s-ok').textContent=G.oikein;
+  document.getElementById('s-fail').textContent=G.vaarin;
+  document.getElementById('s-streak').textContent=G.bestStreak;
+
+  // Osa-tulokset
+  const maxPisteet=[
+    OSAT[0].tehtavat.reduce((a,t)=>a+t.pisteet,0),
+    OSAT[1].tehtavat.reduce((a,t)=>a+t.pisteet,0),
+    OSAT[2].tehtavat.reduce((a,t)=>a+t.pisteet,0),
+  ];
+  const icons=['🔢','🕐','💶'];
+  document.getElementById('osa-tulokset').innerHTML=OSAT.map((o,i)=>`
+    <div class="osa-tulos-item">
+      <div class="ot-icon">${icons[i]}</div>
+      <div class="ot-nimi">${o.nimi}</div>
+      <div class="ot-pts">${G.osaPisteet[i]} p</div>
+      <div class="ot-max">/ ${maxPisteet[i]} p</div>
+    </div>`).join('');
+
+  naytaScreen('tulokset');
+  if(pct>=75) setTimeout(confetti,300);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TALLENNUS
+// ═══════════════════════════════════════════════════════════════
+function kopioiTulokset(){
+  const t=nykyTaso();
+  const total=G.oikein+G.vaarin;
+  const pct=total>0?Math.round(G.oikein/total*100):0;
+  const pvm=new Date().toLocaleDateString('fi-FI');
+  const klo=new Date().toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'});
+  const maxPisteet=OSAT.reduce((a,o)=>a+o.tehtavat.reduce((b,t)=>b+t.pisteet,0),0);
+  const osatText=OSAT.map((o,i)=>
+    `  ${['🔢','🕐','💶'][i]} ${o.nimi}: ${G.osaPisteet[i]} / ${OSAT[i].tehtavat.reduce((a,t)=>a+t.pisteet,0)} p`+
+    (G.osatSuoritettu[i]?' ✅':' ⏳')
+  ).join('\n');
+
+  const txt=`📋 MATEMATIIKKAA KÄYTÄNTÖÖN — TULOKSET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📅 ${pvm} klo ${klo}
+
+⭐ Pisteet:      ${G.pisteet} / ${maxPisteet} p
+🏆 Taso:         ${t.emoji} ${t.nimi}
+✅ Oikein:       ${G.oikein} / ${total} (${pct}%)
+❌ Väärin:       ${G.vaarin}
+🔥 Paras putki:  ${G.bestStreak}
+
+📚 OSA-ALUEET:
+${osatText}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+  navigator.clipboard.writeText(txt).then(()=>{
+    document.getElementById('copy-ok').style.display='block';
+    setTimeout(()=>{document.getElementById('copy-ok').style.display='none';},4000);
+  }).catch(()=>prompt('Kopioi (Ctrl+A → Ctrl+C):',txt));
+}
+
+async function tallennaPAInternal(opiskelija){
+  const t=nykyTaso();
+  const total=G.oikein+G.vaarin;
+  const pct=total>0?Math.round(G.oikein/total*100):0;
+  const maxPisteet=OSAT.reduce((a,o)=>a+o.tehtavat.reduce((b,t)=>b+t.pisteet,0),0);
+
+  const payload={
+    koodi:opiskelija||'Tuntematon',
+    pisteet:G.pisteet,
+    maxPisteet:maxPisteet,
+    oikein:G.oikein,
+    vaarin:G.vaarin,
+    bestStreak:G.bestStreak,
+    taso:t.nimi,
+    prosentti:pct,
+    peruslaskut:G.osaPisteet[0],
+    aikaMatkat:G.osaPisteet[1],
+    rahankaytto:G.osaPisteet[2],
+    paivitetty:new Date().toLocaleString('fi-FI'),
+  };
+
+  const res=await fetch(PA_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload),
+  });
+  return res;
+}
+
+async function tallennaPAStr(){
+  document.getElementById('save-status').textContent='Tallennetaan...';
+  // Pyydä opiskelijan nimi
+  const nimi=prompt('Kirjoita nimesi tallennusta varten:','');
+  if(!nimi){document.getElementById('save-status').textContent='Tallennus peruutettu.';return;}
+  try{
+    const res=await tallennaPAInternal(nimi);
+    document.getElementById('save-status').textContent=
+      res.ok?`✅ Tallennettu opettajalle! (${nimi})`:`⚠️ Tallennus epäonnistui — kopioi tulokset käsin (status ${res.status})`;
+  }catch(e){
+    document.getElementById('save-status').textContent='⚠️ Verkkovirhe — kopioi tulokset käsin.';
+  }
+}
+// Alias for button
+function tallennaPAStr_btn(){tallennaPAStr();}
+// Override the button call
+async function tallennaPAFn(){
+  await tallennaPAStr();
+}
+// Simple PA save function
+async function tallennaPASave(){
+  document.getElementById('save-status').textContent='Tallennetaan...';
+  const nimi=prompt('Kirjoita nimesi tallennusta varten:') || 'Tuntematon';
+  try{
+    const res=await tallennaPAInternal(nimi);
+    if(res.ok){
+      document.getElementById('save-status').textContent=`✅ Tulokset tallennettu opettajalle (${nimi})!`;
+    } else {
+      document.getElementById('save-status').textContent=`⚠️ Tallennus epäonnistui (${res.status}) — käytä Kopioi-painiketta.`;
+    }
+  } catch(e) {
+    document.getElementById('save-status').textContent='⚠️ Verkkovirhe — käytä Kopioi tulokset -painiketta.';
+  }
+}
+
+// Yhdistetty tallennusfunktio
+async function tallennaPASilent(){
+  document.getElementById('save-status').textContent='Tallennetaan...';
+  const nimi=prompt('Kirjoita nimesi tallennusta varten:','');
+  if(!nimi){document.getElementById('save-status').textContent='';return;}
+  try{
+    const t=nykyTaso();
+    const total=G.oikein+G.vaarin;
+    const pct=total>0?Math.round(G.oikein/total*100):0;
+    const maxPts=OSAT.reduce((a,o)=>a+o.tehtavat.reduce((b,t)=>b+t.pisteet,0),0);
+    const res=await fetch(PA_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        koodi:nimi,pisteet:G.pisteet,maxPisteet:maxPts,
+        oikein:G.oikein,vaarin:G.vaarin,bestStreak:G.bestStreak,
+        taso:t.nimi,prosentti:pct,
+        peruslaskut:G.osaPisteet[0],
+        aikaMatkat:G.osaPisteet[1],
+        rahankaytto:G.osaPisteet[2],
+        paivitetty:new Date().toLocaleString('fi-FI'),
+      }),
+    });
+    document.getElementById('save-status').textContent=
+      res.ok?`✅ Tallennettu — ${nimi}`:`⚠️ Tallennus epäonnistui (${res.status})`;
+  } catch(e){
+    document.getElementById('save-status').textContent='⚠️ Verkkovirhe — käytä Kopioi-painiketta.';
+  }
+}
+// Varmuuskopio alias
+function tallennaPAKomento(){tallennaPASilent();}
+
+// Pelin tulossivun tallennuspainike kutsuu tätä
+function tallennaPABtn(){tallennaPAKomento();}
+
+// Globaali tallennusfunktio napille
+window.tallennaPANappi = tallennaPAKomento;
+
+function pelaaUudestaan(){
+  G={pisteet:0,streak:0,bestStreak:0,oikein:0,vaarin:0,
+    osa:0,tehtava:0,vastattu:false,
+    osatSuoritettu:[false,false,false],
+    osaPisteet:[0,0,0],
+    dotStates:[[],[],[]]};
+  mcValinta=-1;
+  paivitaHUD();
+  naytaScreen('intro');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════════════════════════
+function confetti(){
+  const cols=['#f5a623','#3ecf78','#4ea8de','#a78bfa','#e8564a','#FFD700'];
+  for(let i=0;i<45;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>.5?'50%':'2px'};
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*.5}s;`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// Painikkeen onclick-käsittely
+document.addEventListener('DOMContentLoaded',()=>{
+  // Kiinnitä tallennuspainike
+  const saveBtns=document.querySelectorAll('[data-action="tallenna"]');
+  saveBtns.forEach(b=>b.addEventListener('click',tallennaPAKomento));
+});
+
+// Init
+paivitaHUD();
+</script>
+
+<!-- Korjattu tallennusnappula -->
+<script>
+// Overroi alkuperäinen tallennaPABtn-kutsut
+document.addEventListener('DOMContentLoaded',()=>{
+  // Etsi tallenna-nappi ja aseta oikea handler
+  const btns=document.querySelectorAll('.btn-primary');
+  btns.forEach(b=>{
+    if(b.textContent.includes('Tallenna')){
+      b.onclick=tallennaPASilent;
+    }
+  });
+});
+</script>
+</body>
+</html>
